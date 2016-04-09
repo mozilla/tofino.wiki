@@ -31,3 +31,13 @@ Say the user taps the bookmark star.  I want the BW to report the tap action to 
     In an Activity Stream informed world, almost all user actions in a BW should result in a state change, necessarily across process boundaries since the main process will be serializing all actions for later interpretation.  Similarly, almost all interpretations will cross the process boundary to ask the main process for results to display.  I'd like to have the discipline of actions to the main process and (potential) updates back to the BW process.
 
     Does it scale?  Can we isolate the inner Redux loops of each BWs?  Can we get performant updates across the process boundary?  (I don't have any understanding of these questions.)
+
+> [rnewman] I think there are two ways to think of this.
+> One is that the main process is the top of a React/Redux tree, with reducers running in the main process, and windows are the components underneath, eventually receiving an updated state if one is produced. That is: the only thing that's different is that there's IPC in the action/state flow.
+> The upside is that this effectively eliminates the multi-window multi-process nonsense.
+> The downside is that the entire app state is being sent over IPC with some regularity.
+> An alternative is to think of the main process as the application server, with actions resulting in side-effects sent to the server, and new actions being sent back to each BW as necessary.
+> For example: a 'bookmark this URL' action results in the 'server' mutating some persistent state, then sending a 'bookmarked URL X' action back to each window.
+> This alternative seems to fit the "full-stack Redux" model more closely -- it's exactly what a normal R/R web app does when talking to its backend server, and has the potential to be more efficient: allowing the main process to not bother sending messages in some cases, and also making each message smaller.
+> On the other hand, it requires two BW actions (one "I did this" and one "server state changed in this way") instead of a uniform interface, and is a little more work.
+> It would be good to get a better understanding of the cost of Electron's IPC layer before moving forward.
