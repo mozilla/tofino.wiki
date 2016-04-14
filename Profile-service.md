@@ -17,7 +17,7 @@ Fortunately, Reacty web applications already have a model for this kind of divis
 
 Taking Facebook as an example: the client-side JS doesn't keep a local copy of every post, every user, and every like. Clicking the Like button on a story updates the backend, proactively bumps some counters locally, and deals with the fallout later if the backend gives a conflicting update (e.g., the story was deleted).
 
-We can take a similar approach for Fawkes. Our app state is everything we need to display UI: open tabs, back stack, a Bloom filter of visited UIs, the results of your current history search. A _profile service_ stores everywhere you've ever been and all of your bookmarks.
+We can take a similar approach for Tofino. Our app state is everything we need to display UI: open tabs, back stack, a Bloom filter of visited UIs, the results of your current history search. A _profile service_ stores everywhere you've ever been and all of your bookmarks.
 
 Sync works directly against the profile service. The app uses the profile service as its source of truth, with the app state being a UI-centric temporary interpretation plus UI-related persistent state (e.g., window positions).
 
